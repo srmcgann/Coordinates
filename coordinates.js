@@ -449,7 +449,7 @@ const Renderer = async options => {
           ctx.texParameteri(ctx.TEXTURE_2D, ctx.TEXTURE_MAG_FILTER,
             geometry.flatShading ? ctx.NEAREST : ctx.LINEAR);
             
-          ctx.uniform1i(ctx.getUniformLocation( dset.program, 'camRotationMode'),
+          ctx.uniform1f(ctx.getUniformLocation( dset.program, 'camRotationMode'),
                         renderer.rotationMode)
                         
           dset.optionalAttributes.map((attribute) => {
@@ -488,7 +488,7 @@ const Renderer = async options => {
           for(var m = 0; m < ((equirectangularPlugin && !omitSplitCheck) ? 2 : 1); m++){
             
             // rotation mode
-            ctx.uniform1i(dset.locRotationMode, geometry.rotationMode)
+            ctx.uniform1f(dset.locRotationMode, geometry.rotationMode)
             
             // plugins
             renderer.locPlugin = ctx.getUniformLocation(dset.program, "plugin")
@@ -881,7 +881,7 @@ const Renderer = async options => {
               
               
               // point lights
-              ctx.uniform1i(dset.locPointLightCount, renderer.pointLights.length)
+              ctx.uniform1f(dset.locPointLightCount, renderer.pointLights.length)
               var pldata = []
               var plcols = []
               renderer.pointLights.map(geometry => {
@@ -4888,19 +4888,19 @@ const BasicShader = async (renderer, options=[]) => {
                     }
                     refNV = refFlatShading == 1.0 ? fsnVec : nVec;
                     if(cameraMode == 1.0){
-                      refNV = Quat(refNV, vec3(refcOri.x, 0.0,0.0), 1);
-                      refNV = Quat(refNV, vec3(0.0, refcOri.y, 0.0), 1);
-                      refNV = Quat(refNV, vec3(0.0, 0.0, refcOri.z), 1);
+                      refNV = Quat(refNV, vec3(refcOri.x, 0.0,0.0), 1.0);
+                      refNV = Quat(refNV, vec3(0.0, refcOri.y, 0.0), 1.0);
+                      refNV = Quat(refNV, vec3(0.0, 0.0, refcOri.z), 1.0);
 
                       refCamPos = -camPos;
                     }else{
-                      refNV = Quat(refNV, vec3(refcOri.x, 0.0,0.0), 1);
-                      refNV = Quat(refNV, vec3(0.0, refcOri.y, 0.0), 1);
-                      refNV = Quat(refNV, vec3(0.0, 0.0, refcOri.z), 1);
+                      refNV = Quat(refNV, vec3(refcOri.x, 0.0,0.0), 1.0);
+                      refNV = Quat(refNV, vec3(0.0, refcOri.y, 0.0), 1.0);
+                      refNV = Quat(refNV, vec3(0.0, 0.0, refcOri.z), 1.0);
 
-                      refCamPos = Quat(camPos, vec3(refcOri.x, 0.0, 0.0), 1);
-                      refCamPos = Quat(refCamPos, vec3(0.0, refcOri.y, 0.0), 1);
-                      refCamPos = Quat(refCamPos, vec3(0.0, 0.0, refcOri.z), 1);
+                      refCamPos = Quat(camPos, vec3(refcOri.x, 0.0, 0.0), 1.0);
+                      refCamPos = Quat(refCamPos, vec3(0.0, refcOri.y, 0.0), 1.0);
+                      refCamPos = Quat(refCamPos, vec3(0.0, 0.0, refcOri.z), 1.0);
                     }
                     
                   `,
@@ -5015,16 +5015,16 @@ const BasicShader = async (renderer, options=[]) => {
                     refractionNV = refractionFlatShading == 1.0 ? fsnVec : nVec;
 
                     if(cameraMode == 1.0){
-                      refractionNV = Quat(refractionNV, vec3(refractioncOri.x, refractioncOri.y,0.0), 1);
-                      refractionNV = Quat(refractionNV, vec3(0.0, 0.0, refractioncOri.z), 1);
+                      refractionNV = Quat(refractionNV, vec3(refractioncOri.x, refractioncOri.y,0.0), 1.0);
+                      refractionNV = Quat(refractionNV, vec3(0.0, 0.0, refractioncOri.z), 1.0);
 
                       refractionCamPos = -camPos;
                     }else{
-                      refractionNV = Quat(refractionNV, vec3(refractioncOri.x, refractioncOri.y,0.0), 1);
-                      refractionNV = Quat(refractionNV, vec3(0.0, 0.0, refractioncOri.z), 1);
+                      refractionNV = Quat(refractionNV, vec3(refractioncOri.x, refractioncOri.y,0.0), 1.0);
+                      refractionNV = Quat(refractionNV, vec3(0.0, 0.0, refractioncOri.z), 1.0);
 
-                      refractionCamPos = Quat(camPos, vec3(refractioncOri.x, refractioncOri.y,0.0), 1);
-                      refractionCamPos = Quat(refractionCamPos, vec3(0.0, 0.0, refractioncOri.z), 1);
+                      refractionCamPos = Quat(camPos, vec3(refractioncOri.x, refractioncOri.y,0.0), 1.0);
+                      refractionCamPos = Quat(refractionCamPos, vec3(0.0, 0.0, refractioncOri.z), 1.0);
                     }
 
                   `,
@@ -5495,7 +5495,11 @@ const BasicShader = async (renderer, options=[]) => {
     dataset.optionalAttributes.map(v=>{ aFragCode += ("\n" + v.fragCode + "\n") })
 
     ret.vert = `
-      precision highp float;
+      //#ifdef GL_VERTEX_PRECISION_HIGH
+        precision highp float;
+      //#else
+      //  precision mediump float;
+      //#endif
       #define M_PI 3.14159265358979323
       
       uniform float t;
@@ -5508,8 +5512,8 @@ const BasicShader = async (renderer, options=[]) => {
       uniform vec3 camOri;
       uniform vec3 geoPos;
       uniform vec3 geoOri;
-      uniform int rotationMode;
-      uniform int camRotationMode;
+      uniform float rotationMode;
+      uniform float camRotationMode;
       uniform float omitSplitCheck;
       uniform float splitCheckPass;
       uniform float pointSize;
@@ -5569,13 +5573,13 @@ const BasicShader = async (renderer, options=[]) => {
                     yx*pt.x + yy*pt.y + yz*pt.z,
                     zx*pt.x + zy*pt.y + zz*pt.z);
       }
-      vec3 Quat(vec3 pos, vec3 rot, int isGeo){
+      vec3 Quat(vec3 pos, vec3 rot, float isGeo){
         
         if(isLine != 0.0) return pos;
         float cosa, sina, cosb, sinb, cosc, sinc;
         vec3 ret = vec3(pos.x, pos.y, pos.z);
-        if(isGeo == 0){
-          if(camRotationMode == 0){
+        if(isGeo == 0.0){
+          if(camRotationMode == 0.0){
             cosa = cos(-rot.x); sina = sin(-rot.x);
             cosb = cos(0.0);    sinb = sin(0.0);
             cosc = cos(0.0);    sinc = sin(0.0);
@@ -5589,7 +5593,7 @@ const BasicShader = async (renderer, options=[]) => {
             cosc = cos(rot.y);  sinc = sin(rot.y);
             ret = pFunc(ret, cosa, sina, cosb, sinb, cosc, sinc);
           }
-          if(camRotationMode == 1){
+          if(camRotationMode == 1.0){
             cosa = cos(0.0);    sina = sin(0.0);
             cosb = cos(0.0);    sinb = sin(0.0);
             cosc = cos(rot.y);  sinc = sin(rot.y);
@@ -5603,7 +5607,7 @@ const BasicShader = async (renderer, options=[]) => {
             cosc = cos(0.0);    sinc = sin(0.0);
             ret = pFunc(ret, cosa, sina, cosb, sinb, cosc, sinc);
           }
-          if(camRotationMode == 2){
+          if(camRotationMode == 2.0){
             cosa = cos(-rot.x); sina = sin(-rot.x);
             cosb = cos(0.0);    sinb = sin(0.0);
             cosc = cos(0.0);    sinc = sin(0.0);
@@ -5617,7 +5621,7 @@ const BasicShader = async (renderer, options=[]) => {
             cosc = cos(0.0);    sinc = sin(0.0);
             ret = pFunc(ret,    cosa, sina, cosb, sinb, cosc, sinc);
           }
-          if(camRotationMode == 3){
+          if(camRotationMode == 3.0){
             cosa = cos(0.0);    sina = sin(0.0);
             cosb = cos(-rot.z); sinb = sin(-rot.z);
             cosc = cos(0.0);    sinc = sin(0.0);
@@ -5632,8 +5636,8 @@ const BasicShader = async (renderer, options=[]) => {
             ret = pFunc(ret, cosa, sina, cosb, sinb, cosc, sinc);
           }
         }
-        if(isGeo == 1){
-          if(rotationMode == 0){
+        if(isGeo == 1.0){
+          if(rotationMode == 0.0){
             cosa = cos(-rot.x); sina = sin(-rot.x);
             cosb = cos(0.0);    sinb = sin(0.0);
             cosc = cos(0.0);    sinc = sin(0.0);
@@ -5647,7 +5651,7 @@ const BasicShader = async (renderer, options=[]) => {
             cosc = cos(rot.y);  sinc = sin(rot.y);
             ret = pFunc(ret, cosa, sina, cosb, sinb, cosc, sinc);
           }
-          if(rotationMode == 1){
+          if(rotationMode == 1.0){
             cosa = cos(0.0);    sina = sin(0.0);
             cosb = cos(0.0);    sinb = sin(0.0);
             cosc = cos(rot.y);  sinc = sin(rot.y);
@@ -5661,7 +5665,7 @@ const BasicShader = async (renderer, options=[]) => {
             cosc = cos(0.0);    sinc = sin(0.0);
             ret = pFunc(ret, cosa, sina, cosb, sinb, cosc, sinc);
           }
-          if(rotationMode == 2){
+          if(rotationMode == 2.0){
             cosa = cos(-rot.x); sina = sin(-rot.x);
             cosb = cos(0.0);    sinb = sin(0.0);
             cosc = cos(0.0);    sinc = sin(0.0);
@@ -5675,7 +5679,7 @@ const BasicShader = async (renderer, options=[]) => {
             cosc = cos(0.0);    sinc = sin(0.0);
             ret = pFunc(ret,    cosa, sina, cosb, sinb, cosc, sinc);
           }
-          if(rotationMode == 3){
+          if(rotationMode == 3.0){
             cosa = cos(0.0);    sina = sin(0.0);
             cosb = cos(-rot.z); sinb = sin(-rot.z);
             cosc = cos(0.0);    sinc = sin(0.0);
@@ -5693,11 +5697,11 @@ const BasicShader = async (renderer, options=[]) => {
         return ret;
       }
       
-      vec3 R(vec3 pos, vec3 rot, int isGeo){
+      vec3 R(vec3 pos, vec3 rot, float isGeo){
         if(isLine != 0.0) return pos;
         
         float p, d;
-        if(rotationMode == 0 || isGeo == 0) {
+        if(rotationMode == 0.0 || isGeo == 0.0) {
           pos.x = sin(p=atan(pos.x,pos.y)+rot.x)*(d=sqrt(pos.x*pos.x+pos.y*pos.y));
           pos.y = cos(p)*d;
           pos.x = sin(p=atan(pos.x,pos.z)+rot.z)*(d=sqrt(pos.x*pos.x+pos.z*pos.z));
@@ -5705,7 +5709,7 @@ const BasicShader = async (renderer, options=[]) => {
           pos.y = sin(p=atan(pos.y,pos.z)+rot.y)*(d=sqrt(pos.y*pos.y+pos.z*pos.z));
           pos.z = cos(p)*d;
         }
-        if(rotationMode == 1 && isGeo == 1) {
+        if(rotationMode == 1.0 && isGeo == 1.0) {
           pos.y = sin(p=atan(pos.y,pos.z)+rot.y)*(d=sqrt(pos.y*pos.y+pos.z*pos.z));
           pos.z = cos(p)*d;
           pos.x = sin(p=atan(pos.x,pos.z)+rot.z)*(d=sqrt(pos.x*pos.x+pos.z*pos.z));
@@ -5713,7 +5717,7 @@ const BasicShader = async (renderer, options=[]) => {
           pos.x = sin(p=atan(pos.x,pos.y)+rot.x)*(d=sqrt(pos.x*pos.x+pos.y*pos.y));
           pos.y = cos(p)*d;
         }
-        if(rotationMode == 2 && isGeo == 1) {
+        if(rotationMode == 2.0 && isGeo == 1.0) {
           pos.x = sin(p=atan(pos.x,pos.y)+rot.x)*(d=sqrt(pos.x*pos.x+pos.y*pos.y));
           pos.y = cos(p)*d;
           pos.y = sin(p=atan(pos.y,pos.z)+rot.y)*(d=sqrt(pos.y*pos.y+pos.z*pos.z));
@@ -5787,34 +5791,34 @@ const BasicShader = async (renderer, options=[]) => {
         
         if(cameraMode == 1.0){  // 'FPS' mode
           if(isSprite != 0.0 || isLight != 0.0){
-            geo = Quat(geoPos, vec3(camOri.x, -camOri.y, -camOri.z), 0);
+            geo = Quat(geoPos, vec3(camOri.x, -camOri.y, -camOri.z), 0.0);
             pos = vec3(cx, cy, cz);
-            pos = Quat(pos,  vec3(0.0, camOri.y, 0.0), 0);
-            pos = Quat(pos,  vec3(0.0, 0.0, camOri.z), 0);
-            pos = Quat(pos,  vec3(camOri.x, 0.0, 0.0), 0);
+            pos = Quat(pos,  vec3(0.0, camOri.y, 0.0), 0.0);
+            pos = Quat(pos,  vec3(0.0, 0.0, camOri.z), 0.0);
+            pos = Quat(pos,  vec3(camOri.x, 0.0, 0.0), 0.0);
             pos.x += cpx;
             pos.y += cpy;
             pos.z += cpz;
-            pos = Quat(pos,  vec3(-camOri.x, -camOri.y, -camOri.z), 0);
-            nVec = Quat(nVeci, vec3(geoOri.x, -geoOri.y, -geoOri.z), 1);
-            nVec = Quat(nVec, vec3(0.0, -camOri.y, -camOri.z), 0);
+            pos = Quat(pos,  vec3(-camOri.x, -camOri.y, -camOri.z), 0.0);
+            nVec = Quat(nVeci, vec3(geoOri.x, -geoOri.y, -geoOri.z), 1.0);
+            nVec = Quat(nVec, vec3(0.0, -camOri.y, -camOri.z), 0.0);
 
-            fsnVec = Quat(fsnVec, vec3(geoOri.x, -geoOri.y, -geoOri.z), 1);
-            fsnVec = Quat(fsnVec, vec3(0.0, -camOri.y, -camOri.z), 0);
+            fsnVec = Quat(fsnVec, vec3(geoOri.x, -geoOri.y, -geoOri.z), 1.0);
+            fsnVec = Quat(fsnVec, vec3(0.0, -camOri.y, -camOri.z), 0.0);
 
           }else{
-            geo = Quat(geoPos, vec3(camOri.x, -camOri.y, -camOri.z), 0);
-            pos = Quat(vec3(cx, cy, cz), vec3(geoOri.x, -geoOri.y, -geoOri.z), 1);
+            geo = Quat(geoPos, vec3(camOri.x, -camOri.y, -camOri.z), 0.0);
+            pos = Quat(vec3(cx, cy, cz), vec3(geoOri.x, -geoOri.y, -geoOri.z), 1.0);
             pos.x += cpx;
             pos.y += cpy;
             pos.z += cpz;
-            pos = Quat(pos,  vec3(-camOri.x, -camOri.y, -camOri.z), 0);
+            pos = Quat(pos,  vec3(-camOri.x, -camOri.y, -camOri.z), 0.0);
 
-            nVec = Quat(nVeci, vec3(geoOri.x, -geoOri.y, -geoOri.z), 1);
-            nVec = Quat(nVec, vec3(0.0, -camOri.y, -camOri.z), 0);
+            nVec = Quat(nVeci, vec3(geoOri.x, -geoOri.y, -geoOri.z), 1.0);
+            nVec = Quat(nVec, vec3(0.0, -camOri.y, -camOri.z), 0.0);
 
-            fsnVec = Quat(fsnVec, vec3(geoOri.x, -geoOri.y, -geoOri.z), 1);
-            fsnVec = Quat(fsnVec, vec3(0.0, -camOri.y, -camOri.z), 0);
+            fsnVec = Quat(fsnVec, vec3(geoOri.x, -geoOri.y, -geoOri.z), 1.0);
+            fsnVec = Quat(fsnVec, vec3(0.0, -camOri.y, -camOri.z), 0.0);
           }
           cpx = 0.0;
           cpy = 0.0;
@@ -5822,23 +5826,23 @@ const BasicShader = async (renderer, options=[]) => {
           fPos = pos;
         }else{
           if(isSprite != 0.0 || isLight != 0.0){
-            geo = Quat(geoPos, vec3(camOri.x, camOri.y, -camOri.z), 0);
+            geo = Quat(geoPos, vec3(camOri.x, camOri.y, -camOri.z), 0.0);
             pos = vec3(cx, cy, cz);
             nVec = vec3(nVeci.x, nVeci.y, nVeci.z);
-            nVec = Quat(nVec, vec3(geoOri.x, -geoOri.y, -geoOri.z), 1);
-            nVec = Quat(nVec, vec3(camOri.x, camOri.y, -camOri.z), 0);
+            nVec = Quat(nVec, vec3(geoOri.x, -geoOri.y, -geoOri.z), 1.0);
+            nVec = Quat(nVec, vec3(camOri.x, camOri.y, -camOri.z), 0.0);
           }else{
-            geo = Quat(geoPos, vec3(camOri.x, camOri.y, -camOri.z), 0);
+            geo = Quat(geoPos, vec3(camOri.x, camOri.y, -camOri.z), 0.0);
             pos = vec3(cx, cy, cz);
-            pos = Quat(pos, vec3(geoOri.x, -geoOri.y, -geoOri.z), 1);
-            pos = Quat(pos, vec3(camOri.x, camOri.y, -camOri.z), 0);
+            pos = Quat(pos, vec3(geoOri.x, -geoOri.y, -geoOri.z), 1.0);
+            pos = Quat(pos, vec3(camOri.x, camOri.y, -camOri.z), 0.0);
             
             nVec = vec3(nVeci.x, nVeci.y, nVeci.z);
-            nVec = Quat(nVec, vec3(geoOri.x, -geoOri.y, -geoOri.z), 1);
-            nVec = Quat(nVec, vec3(camOri.x, camOri.y, -camOri.z), 0);
+            nVec = Quat(nVec, vec3(geoOri.x, -geoOri.y, -geoOri.z), 1.0);
+            nVec = Quat(nVec, vec3(camOri.x, camOri.y, -camOri.z), 0.0);
 
-            fsnVec = Quat(fsnVec, vec3(geoOri.x, -geoOri.y, -geoOri.z), 1);
-            fsnVec = Quat(fsnVec, vec3(camOri.x, camOri.y, -camOri.z), 0);
+            fsnVec = Quat(fsnVec, vec3(geoOri.x, -geoOri.y, -geoOri.z), 1.0);
+            fsnVec = Quat(fsnVec, vec3(camOri.x, camOri.y, -camOri.z), 0.0);
           }
           fPos = pos;
         }
@@ -5871,7 +5875,7 @@ const BasicShader = async (renderer, options=[]) => {
             float p1;
             if(omitSplitCheck == 0.0){
               if(splitCheckPass == 0.0){
-                vec3 rot = R(vec3(X, Y, Z), vec3(0,0,M_PI/2.0), 0);
+                vec3 rot = R(vec3(X, Y, Z), vec3(0,0,M_PI/2.0), 0.0);
                 X = rot.x;
                 Y = rot.y;
                 Z = rot.z;
@@ -5879,7 +5883,7 @@ const BasicShader = async (renderer, options=[]) => {
                 skip = p1 <= -0.75 ? 1.0 : 0.0;
                 p1 += .5;
               }else{
-                vec3 rot = R(vec3(X, Y, Z), vec3(0,0,-M_PI/2.0), 0);
+                vec3 rot = R(vec3(X, Y, Z), vec3(0,0,-M_PI/2.0), 0.0);
                 X = rot.x;
                 Y = rot.y;
                 Z = rot.z;
@@ -5919,11 +5923,11 @@ const BasicShader = async (renderer, options=[]) => {
     `
     
     ret.frag = `
-      #ifdef GL_FRAGMENT_PRECISION_HIGH
+      //#ifdef GL_FRAGMENT_PRECISION_HIGH
         precision highp float;
-      #else
-        precision mediump float;
-      #endif
+      //#else
+      //  precision mediump float;
+      //#endif
       #define M_PI 3.14159265358979323
       
       uniform float t;
@@ -5939,10 +5943,10 @@ const BasicShader = async (renderer, options=[]) => {
       uniform float isLine;
       uniform float fov;
       uniform float cameraMode;
-      uniform int camRotationMode;
+      uniform float camRotationMode;
       uniform vec4 pointLightPos[16];
       uniform vec4 pointLightCol[16];
-      uniform int pointLightCount;
+      uniform float pointLightCount;
       uniform float ambientLight;
       uniform float renderNormals;
       uniform float equirectangular;
@@ -6070,7 +6074,7 @@ const BasicShader = async (renderer, options=[]) => {
           rgba.g += ret * pointLightCol[i].g;
           rgba.b += ret * pointLightCol[i].b;
         }
-        return pointLightCount > 0 ? vec4(rgba.rgb + ambientLight, 1.0) : vec4(ambientLight, ambientLight, ambientLight, 1.0);
+        return pointLightCount > 0.0 ? vec4(rgba.rgb + ambientLight, 1.0) : vec4(ambientLight, ambientLight, ambientLight, 1.0);
       }
 
       void main() {
@@ -6705,7 +6709,7 @@ const BasicShader = async (renderer, options=[]) => {
           dset.locPointLightCols = gl.getUniformLocation(dset.program, "pointLightCol[0]")
 
           dset.locPointLightCount = gl.getUniformLocation(dset.program, "pointLightCount")
-          gl.uniform1i(dset.locPointLightCount, 0)
+          gl.uniform1f(dset.locPointLightCount, 0)
 
           dset.locResolution = gl.getUniformLocation(dset.program, "resolution")
           gl.uniform2f(dset.locResolution, renderer.width, renderer.height)
@@ -6720,7 +6724,7 @@ const BasicShader = async (renderer, options=[]) => {
           gl.uniform1f(dset.locAmbientLight, renderer.ambientLight)
 
           dset.locRotationMode= gl.getUniformLocation(dset.program, "rotationMode")
-          gl.uniform1i(dset.locRotationMode, geometry.rotationMode)
+          gl.uniform1f(dset.locRotationMode, geometry.rotationMode)
 
           dset.texture = gl.createTexture()
           gl.activeTexture(gl.TEXTURE0)
