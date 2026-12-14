@@ -6166,6 +6166,7 @@ const BasicShader = async (renderer, options=[]) => {
               }
 
               vec2 coords = Coords(0.0, nVi);
+              vec2 sCoords = vec2(coords.x, coords.y);
               cMix = colorMix;
               sMix = supplementalTextureMix;
               bMix = 1.0;
@@ -6175,7 +6176,7 @@ const BasicShader = async (renderer, options=[]) => {
               
               vec4 texel = texture2D( baseTexture, coords);
               texel = vec4(texel.rgb, bMix * texel.a);
-              texel = merge(texel, vec4(texture2D( supplementalTexture, coords).rgb, sMix));
+              texel = merge(texel, vec4(texture2D( supplementalTexture, sCoords).rgb, sMix));
 
               float fv;
               if(isSprite != 0.0 ||
