@@ -21,7 +21,7 @@ const sctx = scratchCanvas.getContext('2d', {
     alpha                   : true,
     antialias               : true,
     imageSmoothingEnabled   : true,
-    desynchronized          : true,
+    desynchronized          : false,
     premultipliedAlpha      : false
   }
 )
@@ -52,7 +52,7 @@ const Renderer = async options => {
     options: {
       alpha                   : true,
       antialias               : false,
-      desynchronized          : true,
+      desynchronized          : false,
       premultipliedAlpha      : false,
       preserveDrawingBuffer   : true,
     }
